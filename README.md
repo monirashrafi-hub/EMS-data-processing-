@@ -9,9 +9,9 @@ However, raw data cannot be used directly by an energy management system (EMS). 
 What you will learn in this repository is in 13 steps as follows: 
 
 **Part 1: Foundations**
-1. How to use Jupyter Notebook and load a dataset
-2. Pandas basics for working with data
-3. How to visualize data to understand it and spot problems
+### 1. How to use Jupyter Notebook and load a dataset
+### 2. Pandas basics for working with data
+### 3. How to visualize data to understand it and spot problems
 
 **Part 2: Cleaning**  
 
@@ -40,6 +40,9 @@ First, upload the dataset (hems_row.csv) to Jupyter Notebook.
 import pandas as pd
 
 df = pd.read_csv("hems_raw.csv")               # load the raw dataset into a table (DataFrame)
+
+df["timestamp_utc"] = pd.to_datetime(df["timestamp_utc"], utc=True).dt.tz_convert("Europe/Berlin")
+df = df.drop_duplicates("timestamp_utc").set_index("timestamp_utc")   # time becomes the row label
 ```
 
 2. Pandas basics for working with data
@@ -95,9 +98,8 @@ monthly.round(0)
 ```
 2 · The days with the highest peak power: 
 ```python
-daily = (df["load_power_kw"] * 0.25).resample("D").sum().loc["2025"]
-Critical_loading = daily.nlargest(3)            # the 3 biggest days (nsmallest for the lowest)
-print(Critical_loading)
+daily_peak = df["load_power_kw"].resample("D").max().loc["2025"]   # highest kW of each day
+critical_days = daily_peak.nlargest(3)
 ```
 3 · A weekly overview:
 ```python
@@ -141,5 +143,4 @@ daily = pd.DataFrame({
 }).loc["2025"]
 daily.plot(kind="scatter", x="temp", y="load_kwh", figsize=(7, 5), title="Daily consumption vs. temperature")
 plt.show()
-```
 ```
