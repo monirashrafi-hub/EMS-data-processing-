@@ -104,4 +104,6 @@ Critical_loading = daily.nlargest(3)            # the 3 biggest days (nsmallest 
 print(Critical_loading)
 ```
 3 · A weekly overview:
+```python
 df.groupby(df.index.dayofweek >= 5)["load_power_kw"].mean()   # False = weekday, True = weekend
+```
