@@ -87,7 +87,7 @@ hour = df.loc["2025-01-15 19:00"]          # one reading
 month = df.loc["2025-01"]                  # a whole month
 week = df.loc["2025-01-15":"2025-01-21"]   # a range (a week)
 ```
-1 · A monthly overview: the house's whole year in one table  
+1 · A monthly overview:   
 
 ```python
 energy = df[["pv_power_kw", "load_power_kw"]] * 0.25                      # kW -> kWh
@@ -102,5 +102,6 @@ monthly.round(0)
 daily = (df["load_power_kw"] * 0.25).resample("D").sum().loc["2025"]
 Critical_loading = daily.nlargest(3)            # the 3 biggest days (nsmallest for the lowest)
 print(Critical_loading)
-
 ```
+3 · A weekly overview:
+df.groupby(df.index.dayofweek >= 5)["load_power_kw"].mean()   # False = weekday, True = weekend
